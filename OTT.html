@@ -1,0 +1,941 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineWave | OTT Streaming</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+ --bg:#08090d;
+ --card:#171820;
+ --red:#e50914;
+ --text:#fff;
+ --muted:#aaa;
+}
+
+body{
+ background:var(--bg);
+ color:var(--text);
+ font-family:'DM Sans',sans-serif;
+ overflow-x:hidden;
+}
+
+button,input{font-family:inherit}
+button{cursor:pointer}
+
+/* NAVBAR */
+
+header{
+ height:72px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 5%;
+ position:absolute;
+ top:0;
+ width:100%;
+ z-index:10;
+ background:linear-gradient(#000b,transparent);
+}
+
+.logo{
+ font:800 27px Outfit,sans-serif;
+ color:white;
+ text-decoration:none;
+}
+
+.logo span{color:var(--red)}
+
+nav{
+ display:flex;
+ gap:25px;
+}
+
+nav button{
+ background:none;
+ border:none;
+ color:#ccc;
+ font-size:13px;
+}
+
+nav button:hover,
+nav button.active{color:white}
+
+.header-right{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.search{
+ background:#ffffff18;
+ border:1px solid #ffffff40;
+ padding:9px 12px;
+ border-radius:6px;
+ color:white;
+ width:180px;
+ outline:none;
+}
+
+.profile{
+ background:var(--red);
+ color:white;
+ border:0;
+ width:32px;
+ height:32px;
+ border-radius:7px;
+ font-weight:bold;
+}
+
+/* HERO */
+
+.hero{
+ min-height:620px;
+ position:relative;
+ display:flex;
+ align-items:center;
+ padding:100px 7% 70px;
+ background-size:cover;
+ background-position:center;
+ transition:background-image .3s;
+}
+
+.hero::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:
+ linear-gradient(90deg,#08090d 0%,#08090de8 35%,transparent 100%),
+ linear-gradient(0deg,#08090d,transparent 65%);
+}
+
+.hero-content{
+ position:relative;
+ max-width:520px;
+ z-index:1;
+}
+
+.tag{
+ color:#ff8585;
+ font-size:11px;
+ letter-spacing:3px;
+ font-weight:bold;
+ margin-bottom:17px;
+}
+
+.hero h1{
+ font:800 clamp(45px,7vw,75px)/1 Outfit,sans-serif;
+ margin-bottom:18px;
+}
+
+.hero h1 span{color:#ff8585}
+
+.meta{
+ color:#ccc;
+ font-size:12px;
+ display:flex;
+ gap:15px;
+ margin-bottom:18px;
+ flex-wrap:wrap;
+}
+
+.match{color:#4cdb91;font-weight:bold}
+
+.hero p{
+ color:#ccc;
+ font-size:14px;
+ line-height:1.8;
+ margin-bottom:25px;
+}
+
+.actions{
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
+.btn{
+ padding:12px 20px;
+ border:0;
+ border-radius:5px;
+ font-weight:bold;
+ font-size:12px;
+}
+
+.white{background:white;color:black}
+.glass{background:#ffffff30;color:white}
+.red{background:var(--red);color:white}
+
+.btn:hover{opacity:.8;transform:translateY(-2px)}
+
+/* MAIN CONTENT */
+
+main{
+ padding:0 5%;
+ margin-top:-25px;
+ position:relative;
+ z-index:2;
+}
+
+.section{
+ margin-bottom:38px;
+}
+
+.section-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:17px;
+}
+
+.section-heading h2{
+ font:600 21px Outfit,sans-serif;
+}
+
+.section-heading p{
+ font-size:11px;
+ color:var(--muted);
+ margin-top:4px;
+}
+
+.movie-row{
+ display:flex;
+ gap:15px;
+ overflow-x:auto;
+ padding:5px 3px 15px;
+ scrollbar-width:thin;
+ scrollbar-color:#444 transparent;
+}
+
+.movie-card{
+ flex:0 0 155px;
+ cursor:pointer;
+ transition:.25s;
+}
+
+.movie-card:hover{transform:scale(1.05)}
+
+.poster{
+ width:100%;
+ height:220px;
+ border-radius:8px;
+ object-fit:cover;
+ background:#222;
+}
+
+.movie-card h3{
+ font-size:12px;
+ margin-top:9px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.movie-card p{
+ color:var(--muted);
+ font-size:10px;
+ margin-top:5px;
+}
+
+.movie-card .rating{color:#ffc45e}
+
+/* FILTERS */
+
+.filters{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-bottom:18px;
+}
+
+.filter{
+ background:#1a1b24;
+ border:1px solid #383944;
+ color:#ccc;
+ padding:8px 15px;
+ border-radius:20px;
+ font-size:11px;
+}
+
+.filter.active,.filter:hover{
+ background:var(--red);
+ color:white;
+ border-color:var(--red);
+}
+
+/* GRID */
+
+.movie-grid{
+ display:grid;
+ grid-template-columns:repeat(6,1fr);
+ gap:22px 14px;
+}
+
+.movie-grid .movie-card{
+ min-width:0;
+ width:100%;
+}
+
+.movie-grid .poster{
+ height:auto;
+ aspect-ratio:2/3;
+}
+
+/* WATCHLIST */
+
+.empty{
+ color:#aaa;
+ padding:35px 10px;
+ border:1px dashed #444;
+ text-align:center;
+ border-radius:10px;
+ grid-column:1/-1;
+}
+
+/* MODAL */
+
+dialog{
+ margin:auto;
+ background:#181920;
+ color:white;
+ border:1px solid #444;
+ border-radius:12px;
+ width:min(650px,92%);
+ padding:0;
+ max-height:90vh;
+ overflow:auto;
+}
+
+dialog::backdrop{
+ background:#000d;
+ backdrop-filter:blur(5px);
+}
+
+.modal-image{
+ width:100%;
+ height:250px;
+ object-fit:cover;
+}
+
+.modal-content{padding:25px}
+
+.modal-content h2{
+ font:700 30px Outfit,sans-serif;
+ margin-bottom:12px;
+}
+
+.modal-content p{
+ color:#bbb;
+ font-size:13px;
+ line-height:1.8;
+ margin:15px 0;
+}
+
+.close{
+ float:right;
+ background:#333;
+ color:white;
+ border:0;
+ border-radius:50%;
+ width:30px;
+ height:30px;
+ font-size:20px;
+}
+
+.modal-buttons{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+/* PLAYER */
+
+.player-dialog{
+ width:min(850px,95%);
+ background:#000;
+}
+
+.player-dialog iframe{
+ width:100%;
+ aspect-ratio:16/9;
+ border:0;
+ display:block;
+}
+
+/* FOOTER */
+
+footer{
+ border-top:1px solid #282832;
+ margin-top:50px;
+ padding:30px 0;
+ color:#888;
+ font-size:11px;
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:15px;
+}
+
+.toast{
+ position:fixed;
+ bottom:25px;
+ right:25px;
+ background:#292a32;
+ padding:14px 20px;
+ border:1px solid #555;
+ border-radius:8px;
+ opacity:0;
+ transform:translateY(10px);
+ transition:.3s;
+ z-index:30;
+ pointer-events:none;
+ font-size:12px;
+}
+
+.toast.show{
+ opacity:1;
+ transform:translateY(0);
+}
+
+@media(max-width:900px){
+ .movie-grid{grid-template-columns:repeat(4,1fr)}
+}
+
+@media(max-width:650px){
+ header{padding:0 15px;height:65px}
+ nav{gap:10px}
+ nav button{font-size:10px}
+ .logo{font-size:21px}
+ .search{width:95px;padding:8px}
+ .hero{min-height:570px;padding:100px 6% 70px}
+ .hero h1{font-size:48px}
+ .movie-grid{grid-template-columns:repeat(3,1fr)}
+ .movie-card{flex-basis:125px}
+ .poster{height:180px}
+ main{padding:0 16px}
+}
+
+@media(max-width:400px){
+ nav{gap:7px}
+ nav button{font-size:9px}
+ .search{width:75px}
+ .movie-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <a href="#" class="logo">CINE<span>WAVE</span></a>
+
+ <nav>
+  <button class="active" data-page="home">Home</button>
+  <button data-page="movies">Movies</button>
+  <button data-page="series">Series</button>
+  <button data-page="list">My List</button>
+ </nav>
+
+ <div class="header-right">
+  <input class="search" id="search" placeholder="Search movies...">
+  <button class="profile">S</button>
+ </div>
+</header>
+
+<section class="hero" id="hero">
+ <div class="hero-content">
+  <div class="tag">✦ CINEWAVE ORIGINAL</div>
+  <h1 id="heroTitle">Beyond<br><span>Earth</span></h1>
+  <div class="meta" id="heroMeta">
+   <span class="match">98% Match</span>
+   <span>2025</span>
+   <span>2h 18m</span>
+   <span>4K UHD</span>
+  </div>
+  <p id="heroDesc">
+   A signal from deep space changes humanity's future.
+   Discover an unforgettable adventure.
+  </p>
+  <div class="actions">
+   <button class="btn white" id="heroPlay">▶ Watch Trailer</button>
+   <button class="btn glass" id="heroInfo">ⓘ More Info</button>
+   <button class="btn glass" id="heroSave">＋ My List</button>
+  </div>
+ </div>
+</section>
+
+<main>
+
+ <section class="section" id="trendingSection">
+  <div class="section-heading">
+   <div>
+    <h2>Trending Now 🔥</h2>
+    <p>Popular entertainment this week</p>
+   </div>
+  </div>
+  <div class="movie-row" id="trending"></div>
+ </section>
+
+ <section class="section" id="popularSection">
+  <div class="section-heading">
+   <div>
+    <h2>Popular Movies</h2>
+    <p>Movies you don't want to miss</p>
+   </div>
+  </div>
+  <div class="movie-row" id="popular"></div>
+ </section>
+
+ <section class="section" id="seriesSection">
+  <div class="section-heading">
+   <div>
+    <h2>Top Web Series</h2>
+    <p>Your next binge starts here</p>
+   </div>
+  </div>
+  <div class="movie-row" id="series"></div>
+ </section>
+
+ <section class="section" id="browseSection">
+  <div class="section-heading">
+   <div>
+    <h2>Explore by Genre</h2>
+    <p>Choose your favourite category</p>
+   </div>
+  </div>
+
+  <div class="filters" id="filters">
+   <button class="filter active" data-genre="All">All</button>
+   <button class="filter" data-genre="Action">Action</button>
+   <button class="filter" data-genre="Drama">Drama</button>
+   <button class="filter" data-genre="Sci-Fi">Sci-Fi</button>
+   <button class="filter" data-genre="Comedy">Comedy</button>
+   <button class="filter" data-genre="Thriller">Thriller</button>
+   <button class="filter" data-genre="Adventure">Adventure</button>
+  </div>
+
+  <div class="movie-grid" id="genreGrid"></div>
+ </section>
+
+ <section class="section" id="resultsSection" hidden>
+  <div class="section-heading">
+   <h2 id="resultsTitle">Search Results</h2>
+  </div>
+  <div class="movie-grid" id="resultsGrid"></div>
+ </section>
+
+ <footer>
+  <div class="logo">CINE<span>WAVE</span></div>
+  <p>Entertainment is just a click away.</p>
+  <p>© 2026 CineWave. Educational demo project.</p>
+ </footer>
+
+</main>
+
+<!-- MOVIE DETAILS -->
+
+<dialog id="details">
+ <button class="close" data-close="details">×</button>
+ <img class="modal-image" id="modalImage" alt="Movie artwork">
+ <div class="modal-content">
+  <h2 id="modalTitle"></h2>
+  <div class="meta" id="modalMeta"></div>
+  <p id="modalDesc"></p>
+  <div class="modal-buttons">
+   <button class="btn red" id="modalPlay">▶ Watch Trailer</button>
+   <button class="btn glass" id="modalSave">＋ My List</button>
+  </div>
+ </div>
+</dialog>
+
+<!-- VIDEO PLAYER -->
+
+<dialog id="player" class="player-dialog">
+ <button class="close" data-close="player">×</button>
+ <iframe id="videoFrame" title="Movie trailer"
+  src=""
+  allow="autoplay; encrypted-media; picture-in-picture"
+  allowfullscreen></iframe>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// MOVIE DATABASE
+
+const movies = [
+ {
+  id:1,title:"Beyond Earth",type:"Movie",year:2025,
+  genre:"Sci-Fi",rating:"8.9",duration:"2h 18m",
+  image:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=500",
+  backdrop:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1500",
+  description:"A mysterious signal from deep space changes humanity's future. A team of explorers begins an unforgettable journey.",
+  trailer:"aqz-KE-bpKQ"
+ },
+ {
+  id:2,title:"Neon Nights",type:"Series",year:2026,
+  genre:"Thriller",rating:"9.1",duration:"1 Season",
+  image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500",
+  backdrop:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1500",
+  description:"A detective discovers a dangerous secret hidden in a city full of lights.",
+  trailer:"ScMzIvxBSi4"
+ },
+ {
+  id:3,title:"Wild Frontier",type:"Series",year:2025,
+  genre:"Action",rating:"8.5",duration:"2 Seasons",
+  image:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500",
+  backdrop:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1500",
+  description:"A group of heroes faces extraordinary challenges in the world's wildest locations.",
+  trailer:"ysz5S6PUM-U"
+ },
+ {
+  id:4,title:"Golden Hour",type:"Series",year:2026,
+  genre:"Drama",rating:"8.8",duration:"1 Season",
+  image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500",
+  backdrop:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1500",
+  description:"Friendship, love and ambition come together in a beautiful coastal town.",
+  trailer:"ScMzIvxBSi4"
+ },
+ {
+  id:5,title:"Desert Storm",type:"Movie",year:2025,
+  genre:"Action",rating:"8.4",duration:"2h 01m",
+  image:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=500",
+  backdrop:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1500",
+  description:"A rescue mission becomes a race against time across a vast desert.",
+  trailer:"aqz-KE-bpKQ"
+ },
+ {
+  id:6,title:"Laugh Track",type:"Series",year:2025,
+  genre:"Comedy",rating:"8.1",duration:"3 Seasons",
+  image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=500",
+  backdrop:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1500",
+  description:"Roommates, funny situations and unforgettable memories.",
+  trailer:"ysz5S6PUM-U"
+ },
+ {
+  id:7,title:"The Last Voyage",type:"Movie",year:2025,
+  genre:"Adventure",rating:"8.7",duration:"2h 06m",
+  image:"https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=500",
+  backdrop:"https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1500",
+  description:"An adventurous crew discovers a mysterious world beyond the ocean.",
+  trailer:"ScMzIvxBSi4"
+ },
+ {
+  id:8,title:"Midnight Run",type:"Movie",year:2024,
+  genre:"Thriller",rating:"7.9",duration:"1h 48m",
+  image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500",
+  backdrop:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1500",
+  description:"One night. One city. One chance to discover the truth.",
+  trailer:"aqz-KE-bpKQ"
+ },
+ {
+  id:9,title:"The Art of Silence",type:"Movie",year:2024,
+  genre:"Drama",rating:"8.2",duration:"1h 54m",
+  image:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500",
+  backdrop:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1500",
+  description:"A musician discovers a new way to communicate with the world.",
+  trailer:"ysz5S6PUM-U"
+ },
+ {
+  id:10,title:"Parallel",type:"Movie",year:2026,
+  genre:"Sci-Fi",rating:"8.6",duration:"2h 12m",
+  image:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=500",
+  backdrop:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1500",
+  description:"A scientist discovers a doorway into another timeline.",
+  trailer:"ScMzIvxBSi4"
+ },
+ {
+  id:11,title:"Blue Planet",type:"Movie",year:2024,
+  genre:"Adventure",rating:"9.3",duration:"58 min",
+  image:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=500",
+  backdrop:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1500",
+  description:"Discover beautiful landscapes and amazing wildlife.",
+  trailer:"aqz-KE-bpKQ"
+ },
+ {
+  id:12,title:"Small Wonders",type:"Series",year:2024,
+  genre:"Comedy",rating:"8.0",duration:"2 Seasons",
+  image:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500",
+  backdrop:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1500",
+  description:"A fun story about family, friendship and everyday adventures.",
+  trailer:"ysz5S6PUM-U"
+ }
+];
+
+// APP STATE
+
+let watchlist = JSON.parse(localStorage.getItem("cinewaveWatchlist") || "[]");
+let selectedMovie = movies[0];
+let activePage = "home";
+let activeGenre = "All";
+
+const $ = id => document.getElementById(id);
+
+// MOVIE CARD
+
+function card(movie){
+ return `
+ <div class="movie-card" onclick="showDetails(${movie.id})">
+  <img class="poster" src="${movie.image}" alt="${movie.title}" loading="lazy">
+  <h3>${movie.title}</h3>
+  <p><span class="rating">★ ${movie.rating}</span> · ${movie.year} · ${movie.genre}</p>
+ </div>`;
+}
+
+// RENDER CONTENT
+
+function renderHome(){
+ $("trending").innerHTML = movies.slice(0,8).map(card).join("");
+
+ $("popular").innerHTML = movies
+  .filter(m=>m.type==="Movie").map(card).join("");
+
+ $("series").innerHTML = movies
+  .filter(m=>m.type==="Series").map(card).join("");
+
+ renderGenres();
+}
+
+function renderGenres(){
+ const list = movies.filter(m=>
+  activeGenre==="All" || m.genre===activeGenre
+ );
+ $("genreGrid").innerHTML=list.map(card).join("");
+}
+
+// FEATURED MOVIE
+
+function setHero(movie){
+ selectedMovie=movie;
+
+ $("hero").style.backgroundImage=
+  `url("${movie.backdrop}")`;
+
+ $("heroTitle").innerHTML=
+  movie.title.replace(" ","<br><span>")+"</span>";
+
+ $("heroMeta").innerHTML=`
+  <span class="match">${movie.rating} Rating</span>
+  <span>${movie.year}</span>
+  <span>${movie.duration}</span>
+  <span>${movie.genre}</span>`;
+
+ $("heroDesc").textContent=movie.description;
+
+ $("heroSave").textContent=
+  watchlist.includes(movie.id)?"✓ My List":"＋ My List";
+}
+
+// DETAILS POPUP
+
+function showDetails(id){
+ const movie=movies.find(m=>m.id===id);
+ if(!movie)return;
+
+ selectedMovie=movie;
+
+ $("modalImage").src=movie.backdrop;
+ $("modalTitle").textContent=movie.title;
+
+ $("modalMeta").innerHTML=`
+  <span class="match">★ ${movie.rating}</span>
+  <span>${movie.year}</span>
+  <span>${movie.duration}</span>
+  <span>${movie.genre}</span>`;
+
+ $("modalDesc").textContent=movie.description;
+
+ $("modalSave").textContent=
+  watchlist.includes(movie.id)?"✓ Added":"＋ My List";
+
+ $("details").showModal();
+}
+
+// WATCHLIST
+
+function toggleWatchlist(movie){
+ if(watchlist.includes(movie.id)){
+  watchlist=watchlist.filter(id=>id!==movie.id);
+  notify("Removed from My List");
+ }else{
+  watchlist.push(movie.id);
+  notify("Added to My List");
+ }
+
+ localStorage.setItem(
+  "cinewaveWatchlist",
+  JSON.stringify(watchlist)
+ );
+
+ if(selectedMovie.id===movie.id){
+  $("heroSave").textContent=
+   watchlist.includes(movie.id)?"✓ My List":"＋ My List";
+  $("modalSave").textContent=
+   watchlist.includes(movie.id)?"✓ Added":"＋ My List";
+ }
+
+ if(activePage==="list")showPage("list");
+}
+
+// TRAILER PLAYER
+
+function playTrailer(movie){
+ $("details").close();
+
+ $("videoFrame").src=
+  `https://www.youtube-nocookie.com/embed/${movie.trailer}?autoplay=1`;
+
+ $("player").showModal();
+}
+
+// NOTIFICATION
+
+let toastTimer;
+
+function notify(message){
+ $("toast").textContent=message;
+ $("toast").classList.add("show");
+
+ clearTimeout(toastTimer);
+
+ toastTimer=setTimeout(()=>{
+  $("toast").classList.remove("show");
+ },2000);
+}
+
+// NAVIGATION
+
+function showPage(page){
+ activePage=page;
+
+ document.querySelectorAll("nav button").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.page===page);
+ });
+
+ $("trendingSection").hidden=page!=="home";
+ $("popularSection").hidden=page!=="home";
+ $("seriesSection").hidden=page!=="home";
+ $("browseSection").hidden=page!=="home";
+ $("resultsSection").hidden=page==="home";
+
+ if(page==="home"){
+  renderHome();
+  return;
+ }
+
+ let items=[];
+
+ if(page==="movies"){
+  items=movies.filter(m=>m.type==="Movie");
+ }else if(page==="series"){
+  items=movies.filter(m=>m.type==="Series");
+ }else if(page==="list"){
+  items=movies.filter(m=>watchlist.includes(m.id));
+ }
+
+ $("resultsTitle").textContent=
+  page==="list"?"My Watchlist":
+  page==="movies"?"All Movies":"All Series";
+
+ $("resultsGrid").innerHTML=items.length
+  ?items.map(card).join("")
+  :'<div class="empty">Your list is empty. Add some titles to get started!</div>';
+
+ $("search").value="";
+}
+
+// GENRE FILTER
+
+$("filters").addEventListener("click",e=>{
+ const button=e.target.closest("[data-genre]");
+ if(!button)return;
+
+ activeGenre=button.dataset.genre;
+
+ document.querySelectorAll(".filter").forEach(b=>{
+  b.classList.toggle("active",b===button);
+ });
+
+ renderGenres();
+});
+
+// SEARCH
+
+$("search").addEventListener("input",e=>{
+ const query=e.target.value.trim().toLowerCase();
+
+ if(!query){
+  showPage("home");
+  return;
+ }
+
+ activePage="search";
+
+ document.querySelectorAll("nav button").forEach(b=>
+  b.classList.remove("active")
+ );
+
+ $("trendingSection").hidden=true;
+ $("popularSection").hidden=true;
+ $("seriesSection").hidden=true;
+ $("browseSection").hidden=true;
+ $("resultsSection").hidden=false;
+
+ $("resultsTitle").textContent="Search Results";
+
+ const results=movies.filter(m=>
+  (m.title+" "+m.genre+" "+m.type)
+  .toLowerCase().includes(query)
+ );
+
+ $("resultsGrid").innerHTML=results.length
+  ?results.map(card).join("")
+  :'<div class="empty">No movies found. Try another search.</div>';
+});
+
+// NAVIGATION EVENTS
+
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  showPage(button.dataset.page);
+ });
+});
+
+// HERO EVENTS
+
+$("heroPlay").onclick=()=>playTrailer(selectedMovie);
+$("heroInfo").onclick=()=>showDetails(selectedMovie.id);
+$("heroSave").onclick=()=>toggleWatchlist(selectedMovie);
+
+// MODAL EVENTS
+
+$("modalPlay").onclick=()=>playTrailer(selectedMovie);
+$("modalSave").onclick=()=>toggleWatchlist(selectedMovie);
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+ button.onclick=()=>{
+  const dialog=$(button.dataset.close);
+  dialog.close();
+ };
+});
+
+$("player").addEventListener("close",()=>{
+ $("videoFrame").src="";
+});
+
+// INITIALIZE
+
+renderHome();
+setHero(movies[0]);
+
+</script>
+
+</body>
+</html>
